@@ -1,0 +1,101 @@
+/* Reiniciamos los márgenes y ponemos el fondo gris claro del diseño */
+/* Fondo con degradado azul tecnológico */
+body, html, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  /* Aquí está el gradiente lineal inspirado en tu diseño */
+  background: linear-gradient(135deg, #F3FCFD 0%, #9cd3f8 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.login-container-page {
+  background: linear-gradient(135deg, #f4f9fa 0%, #c6e6fc 100%);
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0px 10px 25px rgba(1, 75, 179, 0.1); /* Sombra ligeramente azulada */
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+/* Estilos para que tu imagen se vea proporcionada */
+.logo-image {
+  width: 350px; /* Ajusta este número si lo quieres más grande o pequeño */
+  height: auto;
+  margin-bottom: 25px;
+}
+
+.subtitle {
+  color: #6B7280;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+/* El botón principal azul */
+.btn-ingresar {
+  background-color: #0056D2;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background-color 0.2s;
+  width: min-content;
+  align-self: center;
+}
+
+.btn-ingresar:hover {
+  background-color: #0043A8;
+}
+
+/* =========================================
+   MEDIA QUERIES - LOGIN RESPONSIVO
+   ========================================= */
+@media (max-width: 768px) {
+  /* Asegura que la caja de login no toque los bordes del teléfono */
+  .login-container-page {
+    width: 90%;
+    max-width: 350px;
+    padding: 30px 20px;
+  }
+  
+  /* Ajusta el tamaño del logo para móviles */
+  .logo-image {
+    width: 200px; 
+    margin-bottom: 20px;
+  }
+}

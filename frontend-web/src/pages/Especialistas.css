@@ -1,0 +1,247 @@
+/* =========================================
+   ESTILOS ESPECÍFICOS PARA CATÁLOGO DE ESPECIALISTAS
+   ========================================= */
+
+/* Agrupar los botones de arriba a la derecha */
+.header-actions {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.btn-primary {
+  background-color: #0056D2; /* Azul CitaPro */
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #0044a6;
+}
+
+/* Aprovechamos el fondo blanco redondeado del calendario */
+.servicios-card {
+  padding: 0; /* Quitamos el padding para que la tabla llegue a los bordes */
+  overflow: hidden; /* Para que las esquinas de la tabla se redondeen junto con la tarjeta */
+}
+
+/* Estilos de la Tabla */
+.servicios-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.servicios-table thead tr {
+  background-color: #F9FAFB;
+  border-bottom: 2px solid #E5E7EB;
+}
+
+.servicios-table th {
+  padding: 15px 20px;
+  font-size: 14px;
+  color: #374151;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.th-acciones {
+    text-align: center;
+}
+
+.servicios-table td {
+  padding: 15px 20px;
+  font-size: 14px;
+  color: #111827;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+/* Efecto hover al pasar el ratón por la fila */
+.servicios-table tbody tr {
+    transition: background-color 0.2s;
+}
+.servicios-table tbody tr:hover {
+  background-color: #F3F4F6;
+}
+
+.servicios-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Botones de acción (Lápiz y Basura) */
+.acciones-col {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 4px;
+  transition: transform 0.1s;
+}
+
+.btn-icon:hover {
+  transform: scale(1.1);
+}
+
+/* Mensajes de carga o vacíos */
+.estado-mensaje {
+  text-align: center;
+  padding: 40px;
+  color: #6B7280;
+  font-size: 16px;
+}
+
+.error-text {
+  color: #EF4444;
+  font-weight: bold;
+}
+
+/* =========================================
+   ESTILOS DEL MODAL (NUEVO ESPECIALISTA)
+   ========================================= */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Fondo oscuro semitransparente */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 30px;
+  border-radius: 12px;
+  width: 400px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  color: #111827;
+  margin-bottom: 20px;
+}
+
+/* Estilos de los inputs dentro del modal */
+.form-group {
+  margin-bottom: 15px;
+  flex: 1; /* Para cuando están en fila */
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  font-size: 14px;
+  color: #4B5563;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #D1D5DB;
+  box-sizing: border-box; /* Evita que el padding desborde el ancho */
+}
+
+.form-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+/* Botones del modal */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-cancel {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #D1D5DB;
+  background-color: transparent;
+  cursor: pointer;
+  font-weight: bold;
+  color: #374151;
+}
+
+.btn-cancel:hover {
+  background-color: #F3F4F6;
+}
+
+.btn-submit {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  background-color: #0056D2; /* Azul CitaPro */
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-submit:hover {
+  background-color: #0044a6;
+}
+
+.btn-submit:disabled {
+  background-color: #9CA3AF; /* Gris cuando está cargando */
+  cursor: not-allowed;
+}
+
+/* =========================================
+   MEDIA QUERIES - TABLAS Y MODALES
+   ========================================= */
+@media (max-width: 768px) {
+  /* Apila los botones superiores (Nuevo Servicio y Cerrar Sesión) */
+  .header-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-primary, .btn-logout {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Permite scroll horizontal en las tablas para no romper el layout */
+  .servicios-card {
+    overflow-x: auto;
+    border-radius: 8px;
+  }
+
+  .servicios-table {
+    min-width: 500px; /* Evita que las columnas se aplasten demasiado */
+  }
+
+  /* Ajusta el modal flotante al ancho de la pantalla móvil */
+  .modal-content {
+    width: 90%;
+    padding: 20px;
+  }
+
+  /* Convierte las filas de dos columnas en una sola columna vertical */
+  .form-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+}

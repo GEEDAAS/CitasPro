@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Base de Datos Principal (PostgreSQL)
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: citapro-postgres
+    restart: always
+    env_file:
+      - .env # <-- Lee las credenciales seguras de este archivo
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Sistema de Caché y Eventos (Redis)
+  redis-cache:
+    image: redis:7-alpine
+    container_name: citapro-redis
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+
+# Volúmenes para que los datos no se borren si apagamos la computadora
+volumes:
+  postgres_data:
+  redis_data:
