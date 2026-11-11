@@ -1,43 +1,37 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { User } from './user.entity';
-import { AuthModule } from './auth/auth.module';
+import { AuthModule } from './auth/auth.module'; // Importamos tu nuevo módulo
 
 @Module({
   imports: [
-    // 1. Inicializamos ConfigModule para que lea el archivo .env
+    // 1. Lector de variables de entorno (.env)
     ConfigModule.forRoot({
       isGlobal: true, 
-      envFilePath: '../.env'
+      envFilePath: '../.env',
     }),
     
-    // 2. Usamos forRootAsync y ConfigService para inyectar las credenciales seguras
+    // 2. Conexión segura a PostgreSQL
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
-        // Cambia 'localhost' por el nombre del contenedor si corres NestJS en Docker, 
-        // o déjalo en localhost si lo corres en tu PC
         host: configService.get<string>('POSTGRES_HOST') || 'localhost',
-        port: configService.get<number>('POSTGRES_PORT') || 5432,
+        port: parseInt(configService.get<string>('POSTGRES_PORT') || '5432', 10),
         username: configService.get<string>('POSTGRES_USER'),
         password: configService.get<string>('POSTGRES_PASSWORD'),
         database: configService.get<string>('POSTGRES_DB'),
         entities: [User],
-        synchronize: true, // NOTA: Cambiar a false en producción final
+        synchronize: true, // Cambiar a false en producción final
       }),
     }),
     
-    // Tu línea mágica sigue intacta
-    TypeOrmModule.forFeature([User]),
-    
+    // 3. Cargamos tu nuevo módulo de autenticación
     AuthModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [], // Queda vacío porque las rutas ahora viven en AuthModule
+  providers: [],   // Queda vacío porque la lógica ahora vive en AuthModule
 })
 export class AppModule {}

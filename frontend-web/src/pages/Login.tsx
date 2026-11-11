@@ -14,7 +14,7 @@ export default function Login() {
       const respuesta = await fetch('http://localhost:3000/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ correo, password_hash: password })
+        body: JSON.stringify({ correo, password })
       });
       const datos = await respuesta.json();
       
