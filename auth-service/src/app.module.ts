@@ -4,12 +4,14 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { User } from './user.entity';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
     // 1. Inicializamos ConfigModule para que lea el archivo .env
     ConfigModule.forRoot({
       isGlobal: true, 
+      envFilePath: '../.env'
     }),
     
     // 2. Usamos forRootAsync y ConfigService para inyectar las credenciales seguras
@@ -32,6 +34,8 @@ import { User } from './user.entity';
     
     // Tu línea mágica sigue intacta
     TypeOrmModule.forFeature([User]),
+    
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

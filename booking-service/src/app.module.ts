@@ -15,6 +15,7 @@ import { EspecialistasService } from './especialistas/especialistas.service';
     // 1. Inicializamos ConfigModule para leer el archivo .env de forma global
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: '../.env',
     }),
     
     // 2. Usamos forRootAsync para inyectar de manera segura las credenciales desde el .env
