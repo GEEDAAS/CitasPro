@@ -1,24 +1,22 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { Servicio } from './servicios/servicio.entity';
-import { Especialista } from './especialistas/especialista.entity';
-import { ServiciosController } from './servicios/servicios.controller';
-import { ServiciosService } from './servicios/servicios.service';
-import { EspecialistasController } from './especialistas/especialistas.controller';
-import { EspecialistasService } from './especialistas/especialistas.service';
+import { ServiciosModule } from './servicios/servicios.module';
+import { Servicio } from './servicios/entities/servicio.entity';
+import { EspecialistasModule } from './especialistas/especialistas.module';
+import { Especialista } from './especialistas/entities/especialista.entity';
+import { CitasModule } from './citas/citas.module';
+import { Cita } from './citas/entities/cita.entity';
 
 @Module({
   imports: [
-    // 1. Inicializamos ConfigModule para leer el archivo .env de forma global
-    ConfigModule.forRoot({
+    // Lector de variables de entorno
+    ConfigModule.forRoot({ 
       isGlobal: true,
-      envFilePath: '../.env',
-    }),
+      envFilePath: '../.env', // Asegúrate de que el archivo .env esté en la raíz del proyecto
+     }),
     
-    // 2. Usamos forRootAsync para inyectar de manera segura las credenciales desde el .env
+    // Conexión a PostgreSQL
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -29,14 +27,15 @@ import { EspecialistasService } from './especialistas/especialistas.service';
         username: configService.get<string>('POSTGRES_USER'),
         password: configService.get<string>('POSTGRES_PASSWORD'),
         database: configService.get<string>('POSTGRES_DB'),
-        entities: [Servicio, Especialista],
-        synchronize: true, // Nota: Cambiar a false en producción final
+        entities: [Servicio, Especialista, Cita],
+        synchronize: true, // Crea las tablas automáticamente en desarrollo
       }),
     }),
-    
-    TypeOrmModule.forFeature([Servicio, Especialista]),
+    ServiciosModule,
+    EspecialistasModule,
+    CitasModule,
   ],
-  controllers: [AppController, ServiciosController, EspecialistasController],
-  providers: [AppService, ServiciosService, EspecialistasService],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}

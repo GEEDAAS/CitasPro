@@ -1,6 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
-@Entity('especialistas') // Nombre de la tabla en PostgreSQL
+@Entity('especialistas')
 export class Especialista {
   @PrimaryGeneratedColumn('uuid')
   id_especialista: string;
@@ -8,7 +8,7 @@ export class Especialista {
   @Column({ length: 255 })
   nombre: string;
 
-  // JSONB es perfecto en PostgreSQL para guardar horarios dinámicos
+  // Usamos JSONB para guardar horarios dinámicos (ej. turnos, días)
   @Column({ type: 'jsonb' })
   horario_laboral: any; 
 }

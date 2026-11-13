@@ -1,30 +1,25 @@
-import { Controller, Get, Post, Body, Put, Delete, Param } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common';
 import { EspecialistasService } from './especialistas.service';
-import { Especialista } from './especialista.entity';
 
-@Controller('especialistas')
+@Controller('especialistas') // Ruta principal: localhost:3001/especialistas
 export class EspecialistasController {
   constructor(private readonly especialistasService: EspecialistasService) {}
 
-  // Obtener todos los especialistas
-  @Get()
-  findAll() {
-    return this.especialistasService.findAll();
-  }
-
-  // Guardar un nuevo especialista
   @Post()
-  create(@Body() especialista: Partial<Especialista>) {
-    return this.especialistasService.create(especialista);
+  crear(@Body() body: any) {
+    return this.especialistasService.crear(body);
   }
 
-  // Actualizar un especialista existente
+  @Get()
+  obtenerTodos() {
+    return this.especialistasService.obtenerTodos();
+  }
+
   @Put(':id')
-  update(@Param('id') id: string, @Body() especialista: Partial<Especialista>) {
-    return this.especialistasService.update(id, especialista);
+  update(@Param('id') id: string, @Body() body: any) {
+    return this.especialistasService.update(id, body);
   }
 
-  // Eliminar un especialista
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.especialistasService.remove(id);

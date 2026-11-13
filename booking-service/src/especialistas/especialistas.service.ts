@@ -1,36 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Especialista } from './especialista.entity';
+import { Especialista } from './entities/especialista.entity';
 
 @Injectable()
 export class EspecialistasService {
   constructor(
     @InjectRepository(Especialista)
-    private especialistasRepository: Repository<Especialista>,
+    private especialistaRepository: Repository<Especialista>,
   ) {}
 
-  // Obtener todos los especialistas
-  findAll(): Promise<Especialista[]> {
-    return this.especialistasRepository.find();
+  async crear(datos: Partial<Especialista>) {
+    const nuevo = this.especialistaRepository.create(datos);
+    return await this.especialistaRepository.save(nuevo);
   }
 
-  // Guardar un nuevo especialista
-  create(especialista: Partial<Especialista>): Promise<Especialista> {
-    const nuevoEspecialista = this.especialistasRepository.create(especialista);
-    return this.especialistasRepository.save(nuevoEspecialista);
+  async obtenerTodos() {
+    return await this.especialistaRepository.find();
   }
 
-  // Actualizar un especialista existente
-  async update(id: string, especialista: Partial<Especialista>): Promise<Especialista> {
-    const especialistaExistente = await this.especialistasRepository.findOneBy({ id_especialista: id });
+  async update(id: string, datos: Partial<Especialista>) {
+    const especialistaExistente = await this.especialistaRepository.findOneBy({ id_especialista: id });
     if (!especialistaExistente) throw new Error(`Especialista no encontrado`);
-    const especialistaActualizado = Object.assign(especialistaExistente, especialista);
-    return this.especialistasRepository.save(especialistaActualizado);
+    
+    const actualizado = Object.assign(especialistaExistente, datos);
+    return await this.especialistaRepository.save(actualizado);
   }
 
-  // Eliminar un especialista
-  async remove(id: string): Promise<void> {
-    await this.especialistasRepository.delete(id);
+  async remove(id: string) {
+    return await this.especialistaRepository.delete(id);
   }
 }

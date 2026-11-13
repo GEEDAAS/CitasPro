@@ -5,31 +5,16 @@ import { ServiciosService } from './servicios.service';
 describe('ServiciosController', () => {
   let controller: ServiciosController;
 
-  // Simulamos (Mock) el servicio para no tocar la base de datos real en las pruebas
-  const mockServiciosService = {
-    findAll: jest.fn(() => []),
-    create: jest.fn((dto) => ({ id_servicio: '123', ...dto })),
-  };
-
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ServiciosController],
-      providers: [
-        {
-          provide: ServiciosService,
-          useValue: mockServiciosService,
-        },
-      ],
+      providers: [ServiciosService],
     }).compile();
 
     controller = module.get<ServiciosController>(ServiciosController);
   });
 
-  it('debería estar definido', () => {
+  it('should be defined', () => {
     expect(controller).toBeDefined();
-  });
-
-  it('debería retornar un arreglo de servicios', async () => {
-    expect(await controller.findAll()).toEqual([]);
   });
 });

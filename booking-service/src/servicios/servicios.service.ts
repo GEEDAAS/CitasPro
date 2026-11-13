@@ -1,42 +1,40 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Servicio } from './servicio.entity';
+import { Servicio } from './entities/servicio.entity';
 
 @Injectable()
 export class ServiciosService {
   constructor(
     @InjectRepository(Servicio)
-    private serviciosRepository: Repository<Servicio>,
+    private servicioRepository: Repository<Servicio>,
   ) {}
 
-  // Función para obtener todos los servicios
-  findAll(): Promise<Servicio[]> {
-    return this.serviciosRepository.find();
+  async crear(datos: Partial<Servicio>) {
+    const nuevoServicio = this.servicioRepository.create(datos);
+    return await this.servicioRepository.save(nuevoServicio);
   }
 
-  // Función para guardar un nuevo servicio
-  create(servicio: Partial<Servicio>): Promise<Servicio> {
-    const nuevoServicio = this.serviciosRepository.create(servicio);
-    return this.serviciosRepository.save(nuevoServicio);
+  async obtenerTodos() {
+    return await this.servicioRepository.find();
+  }
+
+  // Función para actualizar un servicio existente
+  async update(id: string, datos: Partial<Servicio>) {
+    // Buscamos el servicio original primero para evitar errores de Typescript
+    const servicioExistente = await this.servicioRepository.findOneBy({ id_servicio: id });
+    
+    if (!servicioExistente) {
+      throw new Error(`Servicio no encontrado`);
+    }
+
+    // Mezclamos los datos nuevos con los viejos y guardamos
+    const servicioActualizado = Object.assign(servicioExistente, datos);
+    return await this.servicioRepository.save(servicioActualizado);
   }
 
   // Función para eliminar un servicio
-  async remove(id: string): Promise<void> {
-    await this.serviciosRepository.delete(id);
-  }
-
-  // Función para actualizar un servicio
-  async update(id: string, servicio: Partial<Servicio>): Promise<Servicio> {
-    // 1. Buscamos el servicio original primero
-    const servicioExistente = await this.serviciosRepository.findOneBy({ id_servicio: id });
-    
-    if (!servicioExistente) {
-      throw new Error(`Servicio con id ${id} no encontrado`);
-    }
-
-    // 2. Mezclamos los datos nuevos con los viejos y guardamos
-    const servicioActualizado = Object.assign(servicioExistente, servicio);
-    return this.serviciosRepository.save(servicioActualizado);
+  async remove(id: string) {
+    return await this.servicioRepository.delete(id);
   }
 }
