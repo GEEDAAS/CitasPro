@@ -1,16 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar } from 'react-native-calendars'; // ¡NUEVA IMPORTACIÓN!
+import { Calendar } from 'react-native-calendars';
 import { styles } from '../styles/schedule.styles';
 
 export default function ScheduleScreen() {
   const router = useRouter();
-  const { serviceName, servicePrice } = useLocalSearchParams(); // Recibimos los datos
+  const { id_usuario, correo, id_servicio, serviceName, servicePrice, serviceDuration } = useLocalSearchParams();
   
-  // Estado para la fecha (calendario) y la hora seleccionada
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
 
@@ -24,27 +23,23 @@ export default function ScheduleScreen() {
     <LinearGradient colors={['#c4dbff', '#aac9fc']} style={styles.container}>
       <StatusBar style="dark" />
 
-      {/* Encabezado con botón de regresar */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <Text style={styles.backArrow}>←</Text>
         </TouchableOpacity>
         
-        {/* Usamos el nuevo contenedor para centrar */}
         <View style={styles.headerTitleContainer}>
           <Text style={styles.title}>Selecciona Fecha y Hora</Text>
           <Text style={{ fontFamily: 'Noteworthy', fontSize: 16, color: '#374151', marginTop: 5, textAlign: 'center' }}>
             Servicio: {serviceName as string}
           </Text>
         </View>
-        
       </View>
 
       <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         
         <Text style={styles.sectionTitle}>Fecha</Text>
         
-        {/* --- CALENDARIO INTERACTIVO REAL --- */}
         <LinearGradient 
           colors={['#c4d8fa', '#80b0fd']} 
           style={styles.calendarCard}
@@ -58,10 +53,8 @@ export default function ScheduleScreen() {
               [selectedDate]: { selected: true, disableTouchEvent: true, selectedColor: '#4A9DD4' }
             }}
             theme={{
-              // Hacemos el fondo del calendario transparente para que se vea el degradado
               backgroundColor: 'transparent',
               calendarBackground: 'transparent',
-              
               textSectionTitleColor: '#111827',
               selectedDayBackgroundColor: '#4A9DD4',
               selectedDayTextColor: '#ffffff',
@@ -86,11 +79,9 @@ export default function ScheduleScreen() {
             }}
           />
         </LinearGradient>
-        {/* --------------------------------- */}
 
         <Text style={styles.sectionTitle}>Horarios Disponibles</Text>
         
-        {/* Solo mostramos horas si ya seleccionó un día */}
         {selectedDate ? (
           <View style={styles.timeGrid}>
             {availableTimes.map((time, index) => {
@@ -123,13 +114,12 @@ export default function ScheduleScreen() {
           </Text>
         )}
 
-        {/* Botón Continuar */}
         <TouchableOpacity 
           style={[styles.nextButtonContainer, { opacity: selectedTime ? 1 : 0.5 }]}
           disabled={!selectedTime}
           onPress={() => router.push({
-            pathname: '/confirmation',
-            params: { serviceName, servicePrice, selectedDate, selectedTime }
+            pathname: '/confirmation' as any,
+            params: { id_usuario, correo, id_servicio, serviceName, servicePrice, serviceDuration, selectedDate, selectedTime }
           })}
         >
           <LinearGradient 

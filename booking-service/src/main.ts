@@ -5,11 +5,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
   // Habilitamos CORS para que React (Frontend) pueda comunicarse
-  app.enableCors({
-    origin: 'http://localhost:5173', 
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
-  });
+  app.enableCors();
 
   // Cambiamos el puerto al 3001 para no chocar con el auth-service
   await app.listen(3001);

@@ -24,19 +24,21 @@ export default function Dashboard() {
       try {
         const response = await fetch('http://localhost:3001/citas');
         if (response.ok) {
-           const data = await response.json();
-           setCitas(data.map((cita: any) => ({
-             id: cita.id_cita,
-             title: `${cita.servicio?.nombre} - ${cita.cliente?.nombre}`,
-             start: cita.fecha_hora_inicio,
-             end: cita.fecha_hora_fin,
-             backgroundColor: '#0056D2'
-           })));
+          const data = await response.json();
+          const eventosFormateados = data.map((cita: any) => ({
+            id: cita.id_cita,
+            title: `${cita.servicio?.nombre || 'Servicio'} - ${cita.especialista?.nombre || 'Especialista'}`,
+            start: `${cita.fecha_cita}T${cita.hora_inicio}`,
+            end: `${cita.fecha_cita}T${cita.hora_fin}`,
+            backgroundColor: cita.estado === 'Cancelada' ? '#DC2626' : '#0056D2',
+          }));
+          setCitas(eventosFormateados);
         }
-      } catch(e) {
-         console.warn("Backend de citas aún no implementado. Mostrando calendario vacío.", e);
+      } catch (e) {
+        console.error('Error al cargar las citas reales:', e);
       }
     };
+
     fetchCitas();
   }, []);
 
