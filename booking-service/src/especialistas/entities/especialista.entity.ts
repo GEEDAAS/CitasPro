@@ -8,7 +8,9 @@ export class Especialista {
   @Column({ length: 255 })
   nombre: string;
 
-  // Usamos JSONB para guardar horarios dinámicos (ej. turnos, días)
+  @Column({ length: 255, nullable: true })
+  correo: string;
+
   @Column({ type: 'jsonb' })
-  horario_laboral: any; 
+  horario_laboral: any;
 }

@@ -5,33 +5,46 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import '../pages/Dashboard.css';
-import logo from '../assets/logo.png'; // Asegúrate de que la ruta sea correcta
+import logo from '../assets/logo.png';
 
 export default function Dashboard() {
   const navigate = useNavigate();
 
+  // Leemos el rol y correo de la sesión actual
+  const rol = localStorage.getItem('rol');
+  const correoLogueado = localStorage.getItem('correo');
+
   const [citas, setCitas] = useState([]);
-  
-  // --- ESTADOS PARA EL MODAL DE DETALLES ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [citaSeleccionada, setCitaSeleccionada] = useState<any>(null);
-
-  // --- NUEVO ESTADO PARA EL MENÚ HAMBURGUESA ---
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
+    // Si no hay sesión activa, regresamos al login
+    if (!rol) {
+      navigate('/login');
+      return;
+    }
+
     const fetchCitas = async () => {
       try {
         const response = await fetch('http://localhost:3001/citas');
         if (response.ok) {
           const data = await response.json();
-          const eventosFormateados = data.map((cita: any) => ({
+
+          // Si es ESPECIALISTA, filtramos para mostrar solo sus citas asignadas
+          const citasFiltradas = rol === 'ESPECIALISTA'
+            ? data.filter((cita: any) => cita.especialista?.correo?.toLowerCase() === correoLogueado?.toLowerCase())
+            : data;
+
+          const eventosFormateados = citasFiltradas.map((cita: any) => ({
             id: cita.id_cita,
             title: `${cita.servicio?.nombre || 'Servicio'} - ${cita.especialista?.nombre || 'Especialista'}`,
             start: `${cita.fecha_cita}T${cita.hora_inicio}`,
             end: `${cita.fecha_cita}T${cita.hora_fin}`,
             backgroundColor: cita.estado === 'Cancelada' ? '#DC2626' : '#0056D2',
           }));
+
           setCitas(eventosFormateados);
         }
       } catch (e) {
@@ -40,9 +53,11 @@ export default function Dashboard() {
     };
 
     fetchCitas();
-  }, []);
+  }, [rol, correoLogueado, navigate]);
 
   const cerrarSesion = () => {
+    localStorage.removeItem('rol');
+    localStorage.removeItem('correo');
     navigate('/login');
   };
 
@@ -60,7 +75,6 @@ export default function Dashboard() {
     setCitaSeleccionada(null);
   };
 
-  // Función para abrir/cerrar el menú en móvil
   const toggleMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
   };
@@ -69,7 +83,6 @@ export default function Dashboard() {
     <div className="dashboard-layout">
       {/* Barra Lateral (Sidebar) */}
       <aside className="sidebar">
-        {/* Contenedor superior para el Logo y el Botón Hamburguesa */}
         <div className="sidebar-header">
           <img src={logo} alt="Logo CitaPro" className="sidebar-logo" />
           <button className="hamburger-btn" onClick={toggleMenu}>
@@ -77,18 +90,22 @@ export default function Dashboard() {
           </button>
         </div>
 
-        {/* El menú ahora reacciona al estado "isMobileMenuOpen" */}
+        {/* Los enlaces de catálogos solo se muestran al ADMIN */}
         <nav className={`menu ${isMobileMenuOpen ? 'open' : ''}`}>
           <a href="/dashboard" className="menu-item active">Calendario</a>
-          <a href="/servicios" className="menu-item">Servicios</a>
-          <a href="/especialistas" className="menu-item">Especialistas</a>
+          {rol === 'ADMIN' && (
+            <>
+              <a href="/servicios" className="menu-item">Servicios</a>
+              <a href="/especialistas" className="menu-item">Especialistas</a>
+            </>
+          )}
         </nav>
       </aside>
 
       {/* Contenido Principal (Calendario) */}
       <main className="main-content">
         <header className="dashboard-header">
-          <h2>Panel de Control / Calendario</h2>
+          <h2>{rol === 'ESPECIALISTA' ? 'Mi Agenda de Citas' : 'Panel de Control / Calendario'}</h2>
           <button className="btn-logout" onClick={cerrarSesion}>Cerrar Sesión</button>
         </header>
         
@@ -112,7 +129,7 @@ export default function Dashboard() {
         </div>
       </main>
 
-      {/* --- MODAL PARA DETALLES DE LA CITA --- */}
+      {/* Modal para detalles de la cita */}
       {isModalOpen && citaSeleccionada && (
         <div className="modal-overlay">
           <div className="modal-content" style={{ width: '350px' }}>

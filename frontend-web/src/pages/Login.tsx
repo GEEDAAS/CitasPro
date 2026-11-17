@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../pages/Login.css'; // Importamos su propio CSS
-import logo from '../assets/logo.png'; // Asegúrate de que la ruta de la imagen sea correcta
+import '../pages/Login.css';
+import logo from '../assets/logo.png';
 
 export default function Login() {
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
-  const navigate = useNavigate(); // Herramienta de react-router-dom para cambiar de pantalla
+  const navigate = useNavigate();
 
   const manejarEnvio = async (evento: React.FormEvent) => {
     evento.preventDefault();
@@ -19,7 +19,14 @@ export default function Login() {
       const datos = await respuesta.json();
       
       if (datos.exito) {
-        // En lugar de cambiar una variable, usamos navigate() para ir al Dashboard
+        if (datos.rol === 'CLIENTE') {
+          alert('Esta plataforma web es exclusiva para administradores y especialistas. Usa la app móvil.');
+          return;
+        }
+
+        // Guardamos el rol ('ADMIN' o 'ESPECIALISTA') y el correo en localStorage
+        localStorage.setItem('rol', datos.rol);
+        localStorage.setItem('correo', correo.trim());
         navigate('/dashboard');
       } else {
         alert('Credenciales incorrectas. Intenta de nuevo.');
@@ -28,7 +35,7 @@ export default function Login() {
       console.error(error);
       alert('Error de conexión con el backend.');
     }
-  }
+  };
 
   return (
     <div className="login-container-page">

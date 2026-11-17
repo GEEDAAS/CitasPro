@@ -60,6 +60,7 @@ export class CitasService {
       id_cita: citaGuardada.id_cita,
       id_cliente,
       correo_cliente: correo_cliente || 'cliente@citapro.com',
+      correo_especialista: citaCompleta?.especialista?.correo || null,
       servicio: citaCompleta?.servicio?.nombre || id_servicio,
       especialista: citaCompleta?.especialista?.nombre || id_especialista,
       fecha: fecha_cita,

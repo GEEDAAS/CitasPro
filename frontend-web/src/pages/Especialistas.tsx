@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../pages/Dashboard.css';
-import './Especialistas.css'; // Reutilizamos los estilos de la tabla y modal
+import './Especialistas.css';
 import logo from '../assets/logo.png';
 
 interface Especialista {
   id_especialista?: string;
   nombre: string;
-  horario_laboral: any; // Por ahora lo dejamos como any para flexibilidad
+  correo?: string;
+  password?: string;
+  horario_laboral: any;
 }
 
 const Especialistas: React.FC = () => {
@@ -21,7 +23,9 @@ const Especialistas: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [nuevoEspecialista, setNuevoEspecialista] = useState<Especialista>({
     nombre: '',
-    horario_laboral: { turno: 'Mañana' }, // Ejemplo de estructura inicial
+    correo: '',
+    password: '',
+    horario_laboral: { turno: 'Mañana' },
   });
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
@@ -46,7 +50,11 @@ const Especialistas: React.FC = () => {
     fetchEspecialistas();
   }, []);
 
-  const cerrarSesion = () => navigate('/login');
+  const cerrarSesion = () => {
+    localStorage.removeItem('rol');
+    localStorage.removeItem('correo');
+    navigate('/login');
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -61,35 +69,71 @@ const Especialistas: React.FC = () => {
   };
 
   const abrirModalNuevo = () => {
-    setNuevoEspecialista({ nombre: '', horario_laboral: { turno: 'Mañana' } });
+    setNuevoEspecialista({
+      nombre: '',
+      correo: '',
+      password: '',
+      horario_laboral: { turno: 'Mañana' },
+    });
     setIsModalOpen(true);
   };
 
   const editarEspecialista = (especialista: Especialista) => {
-    setNuevoEspecialista(especialista);
+    setNuevoEspecialista({
+      ...especialista,
+      correo: especialista.correo || '',
+      password: '',
+    });
     setIsModalOpen(true);
   };
 
   const handleGuardarEspecialista = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
+    const esNuevo = !nuevoEspecialista.id_especialista;
+
     try {
-      const url = nuevoEspecialista.id_especialista
-        ? `http://localhost:3001/especialistas/${nuevoEspecialista.id_especialista}`
-        : 'http://localhost:3001/especialistas';
+      // 1. Guardamos o actualizamos en booking-service (no mandamos el password aquí)
+      const url = esNuevo
+        ? 'http://localhost:3001/especialistas'
+        : `http://localhost:3001/especialistas/${nuevoEspecialista.id_especialista}`;
+
+      const payloadEspecialista = {
+        nombre: nuevoEspecialista.nombre,
+        correo: nuevoEspecialista.correo,
+        horario_laboral: nuevoEspecialista.horario_laboral,
+      };
 
       const response = await fetch(url, {
-        method: nuevoEspecialista.id_especialista ? 'PUT' : 'POST',
+        method: esNuevo ? 'POST' : 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(nuevoEspecialista),
+        body: JSON.stringify(payloadEspecialista),
       });
 
       if (!response.ok) throw new Error('Error al guardar especialista');
 
+      // 2. Si es un registro nuevo, creamos su cuenta de acceso en auth-service
+      if (esNuevo && nuevoEspecialista.correo && nuevoEspecialista.password) {
+        const authResponse = await fetch('http://localhost:3000/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            correo: nuevoEspecialista.correo.trim(),
+            password: nuevoEspecialista.password,
+            password_hash: nuevoEspecialista.password,
+            rol: 'ESPECIALISTA',
+          }),
+        });
+
+        if (!authResponse.ok) {
+          throw new Error('Se guardó el perfil, pero hubo un error al crear su usuario de acceso.');
+        }
+      }
+
       setIsModalOpen(false);
       fetchEspecialistas();
     } catch (err: any) {
-      alert("Error: " + err.message);
+      alert('Error: ' + err.message);
     } finally {
       setIsSaving(false);
     }
@@ -110,18 +154,16 @@ const Especialistas: React.FC = () => {
         setIsDeleteModalOpen(false);
         fetchEspecialistas();
       } catch (err: any) {
-        alert("Error: " + err.message);
+        alert('Error: ' + err.message);
       }
     }
   };
 
-  // Estado para el menú hamburguesa
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
   return (
     <div className="dashboard-layout">
-      {/* Sidebar */}
       <aside className="sidebar">
         <div className="sidebar-header">
           <img src={logo} alt="Logo CitaPro" className="sidebar-logo" />
@@ -155,6 +197,7 @@ const Especialistas: React.FC = () => {
                 <thead>
                   <tr>
                     <th>Nombre</th>
+                    <th>Correo</th>
                     <th>Turno Laboral</th>
                     <th className="th-acciones">Acciones</th>
                   </tr>
@@ -163,6 +206,7 @@ const Especialistas: React.FC = () => {
                   {especialistas.map((esp) => (
                     <tr key={esp.id_especialista}>
                       <td>{esp.nombre}</td>
+                      <td>{esp.correo || 'Sin correo'}</td>
                       <td>{esp.horario_laboral?.turno || 'No definido'}</td>
                       <td className="acciones-col">
                         <button className="btn-icon" onClick={() => editarEspecialista(esp)}>✏️</button>
@@ -195,6 +239,36 @@ const Especialistas: React.FC = () => {
                   placeholder="Ej. Dr. Juan Pérez"
                 />
               </div>
+
+              <div className="form-group">
+                <label>Correo Electrónico</label>
+                <input
+                  type="email"
+                  name="correo"
+                  value={nuevoEspecialista.correo || ''}
+                  onChange={handleInputChange}
+                  required={!nuevoEspecialista.id_especialista}
+                  className="form-input"
+                  placeholder="doctor@citapro.com"
+                />
+              </div>
+
+              {/* La contraseña solo se pide al crear un especialista nuevo */}
+              {!nuevoEspecialista.id_especialista && (
+                <div className="form-group">
+                  <label>Contraseña de Acceso</label>
+                  <input
+                    type="password"
+                    name="password"
+                    value={nuevoEspecialista.password || ''}
+                    onChange={handleInputChange}
+                    required
+                    className="form-input"
+                    placeholder="••••••••"
+                  />
+                </div>
+              )}
+
               <div className="form-group">
                 <label>Turno Laboral</label>
                 <select 
@@ -208,6 +282,7 @@ const Especialistas: React.FC = () => {
                   <option value="Completo">Tiempo Completo</option>
                 </select>
               </div>
+
               <div className="modal-actions">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="btn-cancel">Cancelar</button>
                 <button type="submit" disabled={isSaving} className="btn-submit">
