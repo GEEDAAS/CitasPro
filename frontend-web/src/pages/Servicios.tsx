@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BOOKING_URL } from '../config/api';
 import '../pages/Dashboard.css'; 
 import './Servicios.css'; 
 import logo from '../assets/logo.png'; 
@@ -30,7 +31,7 @@ const Servicios: React.FC = () => {
 
   const fetchServicios = async () => {
     try {
-      const response = await fetch('http://localhost:3001/servicios');
+      const response = await fetch(`${BOOKING_URL}/servicios`);
       if (!response.ok) {
         throw new Error('Error al obtener los servicios');
       }
@@ -72,8 +73,8 @@ const Servicios: React.FC = () => {
     
     try {
       const url = nuevoServicio.id_servicio 
-        ? `http://localhost:3001/servicios/${nuevoServicio.id_servicio}` // Ruta PUT para actualizar
-        : 'http://localhost:3001/servicios'; // Ruta POST para crear nuevo
+        ? `${BOOKING_URL}/servicios/${nuevoServicio.id_servicio}` // Ruta PUT para actualizar
+        : `${BOOKING_URL}/servicios`; // Ruta POST para crear nuevo
         
       const response = await fetch(url, {
         method: nuevoServicio.id_servicio ? 'PUT' : 'POST',
@@ -112,7 +113,7 @@ const Servicios: React.FC = () => {
   const eliminarServicio = async () => {
     if (servicioAEliminar) {
       try {
-        const response = await fetch(`http://localhost:3001/servicios/${servicioAEliminar}`, {
+        const response = await fetch(`${BOOKING_URL}/servicios/${servicioAEliminar}`, {
           method: 'DELETE',
         });
         if (!response.ok) throw new Error('Error al eliminar');

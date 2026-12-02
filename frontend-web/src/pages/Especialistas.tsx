@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AUTH_URL, BOOKING_URL } from '../config/api';
 import '../pages/Dashboard.css';
 import './Especialistas.css';
 import logo from '../assets/logo.png';
@@ -35,7 +36,7 @@ const Especialistas: React.FC = () => {
 
   const fetchEspecialistas = async () => {
     try {
-      const response = await fetch('http://localhost:3001/especialistas');
+      const response = await fetch(`${BOOKING_URL}/especialistas`);
       if (!response.ok) throw new Error('Error al obtener especialistas');
       const data = await response.json();
       setEspecialistas(data);
@@ -95,8 +96,8 @@ const Especialistas: React.FC = () => {
     try {
       // 1. Guardamos o actualizamos en booking-service (no mandamos el password aquí)
       const url = esNuevo
-        ? 'http://localhost:3001/especialistas'
-        : `http://localhost:3001/especialistas/${nuevoEspecialista.id_especialista}`;
+        ? `${BOOKING_URL}/especialistas`
+        : `${BOOKING_URL}/especialistas/${nuevoEspecialista.id_especialista}`;
 
       const payloadEspecialista = {
         nombre: nuevoEspecialista.nombre,
@@ -114,7 +115,7 @@ const Especialistas: React.FC = () => {
 
       // 2. Si es un registro nuevo, creamos su cuenta de acceso en auth-service
       if (esNuevo && nuevoEspecialista.correo && nuevoEspecialista.password) {
-        const authResponse = await fetch('http://localhost:3000/auth/register', {
+        const authResponse = await fetch(`${AUTH_URL}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -147,7 +148,7 @@ const Especialistas: React.FC = () => {
   const eliminarEspecialista = async () => {
     if (especialistaAEliminar) {
       try {
-        const response = await fetch(`http://localhost:3001/especialistas/${especialistaAEliminar}`, {
+        const response = await fetch(`${BOOKING_URL}/especialistas/${especialistaAEliminar}`, {
           method: 'DELETE',
         });
         if (!response.ok) throw new Error('Error al eliminar');

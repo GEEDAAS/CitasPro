@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AUTH_URL } from '../config/api';
 import '../pages/Login.css';
 import logo from '../assets/logo.png';
 
@@ -11,7 +12,7 @@ export default function Login() {
   const manejarEnvio = async (evento: React.FormEvent) => {
     evento.preventDefault();
     try {
-      const respuesta = await fetch('http://localhost:3000/auth/login', {
+      const respuesta = await fetch(`${AUTH_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ correo, password })

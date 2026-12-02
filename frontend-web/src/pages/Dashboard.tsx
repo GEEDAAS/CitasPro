@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BOOKING_URL } from '../config/api';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -28,7 +29,7 @@ export default function Dashboard() {
 
     const fetchCitas = async () => {
       try {
-        const response = await fetch('http://localhost:3001/citas');
+        const response = await fetch(`${BOOKING_URL}/citas`);
         if (response.ok) {
           const data = await response.json();
 
