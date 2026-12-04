@@ -177,6 +177,7 @@ docker-compose down
 
 **Instituto Tecnológico de León** — Proyecto Integrador
 
+* Gerardo Jorge Guerrero Frausto
 * Maribel García Mora
 * Carlos Antonio Aguilar Bueno
 * Andre Mauricio Aguilera Rangel
